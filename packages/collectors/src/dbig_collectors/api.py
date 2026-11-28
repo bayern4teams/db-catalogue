@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from dbig_contracts.docs_pages import enable_docs
 from dbig_contracts.scan import ScanReceipt, SignedScanRequest
 from dbig_contracts.security import service_keys
 from dbig_contracts.service import ServiceGuard
@@ -14,6 +15,7 @@ def create_app(sources: Sources, queue_path: Path) -> FastAPI:
     # Service settings are equal across sources (config.load_sources checks it).
     config = listed_sources(sources)[0]
     app = FastAPI(docs_url=None, redoc_url=None)
+    enable_docs(app, title="DBIG collectors")
     app.add_middleware(
         ServiceGuard,
         keys=service_keys(config.http_token_env, purpose="collector HTTP bearer token"),

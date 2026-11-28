@@ -7,8 +7,8 @@ The document is generated, never hand-edited: the services are the source of tru
         --key-file deploy/secrets/<a key with a caller key for every service>
 
 Reads `http://127.0.0.1:<port>/openapi.json` for each service (ports from deploy/.env, the
-loopback rehearsal values as defaults) with `Authorization: Bearer <key>`, because every route
-including /openapi.json needs a caller key (decision 16). Set --base to a host other than
+loopback rehearsal values as defaults). The document answers without a key since 2026-11-28;
+the header is still sent because an older deployment needs one. Set --base to a host other than
 127.0.0.1 when reading a deployment. Placeholder rule (owner decision 1): the file names the
 services by port setting, never by an address.
 """
@@ -97,9 +97,10 @@ def render(documents: list[tuple[str, str, int, dict[str, Any]]]) -> str:
         "# API",
         "",
         "Every route and field of the five services, generated from their live OpenAPI",
-        "documents by `python scripts/export_api_docs.py`—do not hand-edit. All routes,",
-        "including `/openapi.json`, need a caller key in the `Authorization:",
-        "Bearer <key>` header (owner decision 16, 2026-11-21); scopes per route are listed",
+        "documents by `python scripts/export_api_docs.py`—do not hand-edit. Every call",
+        "needs a caller key in the `Authorization: Bearer <key>` header (owner decision 16,",
+        "2026-11-21); the documentation routes `/docs`, `/redoc` and `/openapi.json` answer",
+        "without one (owner decision, 2026-11-28). Scopes per route are listed",
         "under each service. Replace `<app-machine address>` with the host address; the",
         "ports are the `deploy/.env` settings named in the headings.",
         "",

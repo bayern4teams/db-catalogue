@@ -216,11 +216,14 @@ export KEY=<ops key>
 for p in 8441 8442 8443 8444 8445; do
   curl -s -o /dev/null -w "%{http_code} " $APP:$p/healthz
 done; echo
-curl -s -o /dev/null -w '%{http_code}\n' $APP:8443/openapi.json
-curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" $APP:8443/openapi.json
+curl -s -o /dev/null -w '%{http_code}\n' $APP:8443/docs
+curl -s -o /dev/null -w '%{http_code}\n' $APP:8443/v1/catalogue/search
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer ***" $APP:8443/v1/catalogue/search
 ```
 
-Check: five `200`, then `401` (no key), then `200` (with the key). The ports are the defaults;
+Check: five `200`, then `200` (`/docs` is open to the LAN, owner decision 22 — a browser on the
+network reads `http://<app-machine address>:<port>/docs` with no setup), then `401` (a real
+route, no key), then `200` (the same route with the key). The ports are the defaults;
 use yours if you changed `*_PORT` in `.env`.
 
 ## 9. First data

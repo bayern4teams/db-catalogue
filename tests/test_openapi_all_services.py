@@ -1,6 +1,9 @@
-"""Decision 6 (owner, 2026-11-21): OpenAPI is on for all five services, and the guard still
-sits in front of every route, the OpenAPI document included (decision 16 keeps the per-caller
-keys). The document is the source `docs/API.md` is written from."""
+"""Decision 6 (owner, 2026-11-21): OpenAPI is on for all five services. The guard sits in
+front of every route except three documentation paths — /docs, /redoc and /openapi.json —
+which are open on the LAN so any colleague can read the API in a browser (owner, 2026-11-28,
+option "B" with both views and Try-it-out accepted; the pages load their JavaScript from
+inside the wheel, never from a CDN). Every call the pages can make still needs a caller key.
+The document is the source `docs/API.md` is written from."""
 
 from __future__ import annotations
 
@@ -90,20 +93,37 @@ def test_all_five_services_serve_an_openapi_document_with_a_key(tmp_path, monkey
     assert set(apps) == {"collectors", "builder", "requester", "planner", "contracts"}
     for name, app in apps.items():
         client = TestClient(app)
-        # The guard is in front of the document too: no key, no schema (decision 16).
-        assert client.get("/openapi.json").status_code == 401, name
-        assert client.get("/docs").status_code == 401, name
-        response = client.get("/openapi.json", headers={"authorization": header})
+        # The documentation trio answers without a key (owner, 2026-11-28): a browser on the
+        # LAN reads the API with no setup. The schema itself carries no secret.
+        assert client.get("/openapi.json").status_code == 200, name
+        assert client.get("/docs").status_code == 200, name
+        assert client.get("/redoc").status_code == 200, name
+        response = client.get("/openapi.json")
         assert response.status_code == 200, name
         document = response.json()
         assert document["info"]["title"], name
         assert document["paths"], f"{name}: the document lists no route"
         # /healthz is mounted by the guard, not by the router, so the document never lists it.
         assert any(path.startswith("/v1/") for path in document["paths"]), name
-        # No Swagger or ReDoc page: both load scripts from a public CDN, which a LAN-only
-        # caller cannot reach, and fetch the document without the key (review 2026-11-22).
-        assert client.get("/docs", headers={"authorization": header}).status_code == 404, name
-        assert client.get("/redoc", headers={"authorization": header}).status_code == 404, name
+        # Every route the document describes is still behind the guard: no key, no data.
+        probe = next(p for p in document["paths"] if p.startswith("/v1/"))
+        assert client.get(probe).status_code in (401, 405), f"{name}: {probe} is unguarded"
+        # The pages load their JavaScript from this service, never from a public CDN: a
+        # LAN-only caller has no route to the internet, and a CDN script would fetch the
+        # document without the key (the reason both pages were off until 2026-11-28).
+        docs_page = client.get("/docs").text
+        redoc_page = client.get("/redoc").text
+        for page, label in ((docs_page, "docs"), (redoc_page, "redoc")):
+            assert "cdn." not in page and "unpkg." not in page and "jsdelivr" not in page, \
+                f"{name}: the {label} page loads a script from a public CDN"
+            assert "/static/" in page, f"{name}: the {label} page has no local script"
+        assert "swagger-ui-bundle.js" in docs_page, name
+        assert "redoc.standalone.js" in redoc_page, name
+        assets = client.get("/static/swagger-ui-bundle.js")
+        assert assets.status_code == 200 and len(assets.content) > 1_000_000, name
+        # StaticFiles does not walk out of its directory (the guard's exemption is a fixed
+        # asset home, not a file reader).
+        assert client.get("/static/../keys.json").status_code in (401, 404), name
 
 
 def test_the_openapi_paths_are_the_routed_ones(tmp_path, monkeypatch):

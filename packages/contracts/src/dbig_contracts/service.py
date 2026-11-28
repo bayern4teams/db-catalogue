@@ -24,6 +24,15 @@ ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 HEALTH_PATH = "/healthz"
 
+# The documentation paths the guard answers without a key (owner, 2026-11-28, option "B"):
+# a browser on the LAN reads the API, while every call the pages can make is still guarded.
+# `dbig_contracts.docs_pages` serves the pages; `/static/` is the fixed directory of that
+# module — the vendored Swagger UI / ReDoc JavaScript and their notices, package files with
+# nothing user-facing in them — so a page never fetches from a public CDN (a LAN-only caller
+# could not). Exact paths only — a prefix on a doc path would open more than decided.
+OPEN_DOC_PATHS = ("/docs", "/redoc", "/openapi.json")
+OPEN_DOC_PREFIXES = ("/static/",)
+
 
 async def _json(send: Send, status: int, body: dict) -> None:
     payload = json.dumps(body).encode("utf-8")
@@ -71,6 +80,13 @@ class ServiceGuard:
         if path == HEALTH_PATH and method == "GET":
             # Fixed text, no key: the Docker health check only learns that the process answers.
             await _json(send, 200, {"status": "ok"})
+            return
+        if (path in OPEN_DOC_PATHS or path.startswith(OPEN_DOC_PREFIXES)) and method == "GET":
+            # The documentation pages, their schema and their JavaScript, no key (owner,
+            # 2026-11-28): the schema names routes and fields, never a secret; /static/ is
+            # the fixed asset directory named above, never a caller path; and the body-bound
+            # and rate rules below still apply to every call a keyed caller makes.
+            await self.app(scope, receive, send)
             return
         headers = {name.lower(): value for name, value in scope["headers"]}
         authorization = headers.get(b"authorization", b"").decode("latin-1") or None

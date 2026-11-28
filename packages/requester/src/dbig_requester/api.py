@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from dbig_contracts.docs_pages import enable_docs
 from dbig_contracts.scan import ScanRequest
 from dbig_contracts.security import service_keys
 from dbig_contracts.service import ServiceGuard
@@ -51,6 +52,7 @@ class ScanBody(BaseModel):
 
 def create_app(config: RequesterConfig) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None)
+    enable_docs(app, title="DBIG requester")
     app.add_middleware(
         ServiceGuard,
         keys=service_keys(config.api_key_env, purpose="requester API bearer token"),

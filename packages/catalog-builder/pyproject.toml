@@ -1,10 +1,10 @@
 [project]
 name = "dbig-catalog-builder"
-version = "0.1.0"
+version = "0.1.1"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-  "dbig-contracts==0.1.0",
+  "dbig-contracts==0.1.1",
   "click>=8.2,<9",
   "pydantic>=2.11,<3",
   "rapidfuzz>=3.14,<4",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dbig_contracts.docs_pages import enable_docs
 from dbig_contracts.security import service_keys
 from dbig_contracts.service import ServiceGuard
 from fastapi import FastAPI, HTTPException
@@ -22,6 +23,7 @@ ROUTE_SCOPES = {
 
 def create_app(config: PlannerConfig) -> FastAPI:
     app = FastAPI(title="DBIG lineage planner", docs_url=None, redoc_url=None)
+    enable_docs(app, title="DBIG lineage planner")
     app.add_middleware(
         ServiceGuard,
         keys=service_keys(config.api_key_env, purpose="planner API bearer token"),

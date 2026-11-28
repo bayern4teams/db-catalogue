@@ -26,6 +26,7 @@ All decisions below are the owner's; the words column is quoted from the brief.
 | 19 | Update normalization's `docs/DEPLOY.md` too: combined memory and disk needs in both guides. | brief |
 | 20 | Database connections may be plain too, per database, with the same switch and review date (2026-11-22). | "about TLS for now we don't want it. we will provide it later not now"; answer "A1" |
 | 21 | One collector serves any number of databases, listed in `deploy/sources.toml` with one login file each; the three fixed slots are gone (2026-11-22). | "everything should be dynamic"; answer "B1" |
+| 22 | Open the documentation on the LAN: `/docs` (Swagger, Try-it-out kept), `/redoc` and `/openapi.json` answer without a caller key; every other route keeps decision 16. The pages load vendored JavaScript from inside the wheel, never a CDN (2026-11-28). | "i want to do B"; Q1 "a", Q2 "both", Q4 "a" |
 
 ## What changes in the code, and what does not
 
@@ -39,7 +40,8 @@ All decisions below are the owner's; the words column is quoted from the brief.
   of databases does not fit flat `.env` lines. The collector (`dbig_collectors.config::load_sources`)
   and the requester (`ScanConfig.sources_file`) read the same file.
 - The LAN firewall files stay in the repo, unused for now (decision 2; deleting needs a yes, B2).
-- Per-caller keys and scopes stay required on every route, OpenAPI endpoints included (decision 16).
+- Per-caller keys and scopes stay required on every route except the documentation trio of
+  decision 22 (`/docs`, `/redoc`, `/openapi.json`).
 
 ## Consequences
 

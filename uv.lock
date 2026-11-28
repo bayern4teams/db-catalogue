@@ -325,7 +325,7 @@ wheels = [
 
 [[package]]
 name = "dbig-catalog-builder"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/catalog-builder" }
 dependencies = [
     { name = "click" },
@@ -359,7 +359,7 @@ provides-extras = ["api"]
 
 [[package]]
 name = "dbig-catalogue-requester"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/requester" }
 dependencies = [
     { name = "click" },
@@ -389,7 +389,7 @@ provides-extras = ["api"]
 
 [[package]]
 name = "dbig-collectors"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/collectors" }
 dependencies = [
     { name = "click" },
@@ -427,7 +427,7 @@ provides-extras = ["postgresql", "clickhouse", "mongodb", "api"]
 
 [[package]]
 name = "dbig-contracts"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/contracts" }
 dependencies = [
     { name = "pydantic" },
@@ -449,7 +449,7 @@ provides-extras = ["api"]
 
 [[package]]
 name = "dbig-lineage-planner"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/planner" }
 dependencies = [
     { name = "click" },
@@ -479,7 +479,7 @@ provides-extras = ["api"]
 
 [[package]]
 name = "dbig-workspace"
-version = "0.1.0"
+version = "0.1.1"
 source = { virtual = "." }
 
 [package.dev-dependencies]
