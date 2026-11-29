@@ -18,7 +18,11 @@ an accessible GPU host exists and is never claimed as tested here.
    reach a source.
 4. **Assembler ↔ reviewer model.** A private vLLM endpoint that receives redacted candidate
    context and holds no credentials, no database access and no authority.
-5. **Operator ↔ HTTP surface.** A trusted private network. Loopback bind, bearer token.
+5. **Operator ↔ HTTP surface.** A trusted private network. Loopback bind, bearer token. The
+   documentation routes (`/docs`, `/redoc`, `/openapi.json` and their `/static/` assets) answer
+   without a token by owner decision 22 (2026-11-28): the schema names routes and fields and
+   holds no secret, and every route it describes stays guarded; a browser "Try it out" click
+   without a key answers 401 exactly like curl.
 
 ## Assets
 

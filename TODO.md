@@ -2,7 +2,46 @@
 
 Update this file when work starts, a fact changes, a decision is needed, a check runs, or work finishes. Do not batch updates at the end. Use `- [ ]`, `- [x]`, or `- [~]` (in progress); add a short evidence link/command with every completion. Ask the user about any question, suggestion, or debt as soon as it is discovered. All verified changes are committed. This ledger is a plan, not a claim of implemented runtime capability.
 
-## Current change: move db-catalogue to app-machine (started 2026-11-22, branch `feat/app-machine`)
+## Current change: open the API documentation on the LAN (started 2026-11-28, branch `feat/open-api-docs`)
+
+Owner ask: "could you bring out /docs of each service out of authorization?" — answers
+without a caller key so any colleague can open the docs in a browser. Decisions (ADR-001
+decision 22): "i want to do B", Q1 "a" (patch release 0.1.1, GitHub path as agreed for the
+network window), Q2 "both" (Swagger + ReDoc), Q4 "a" (Try-it-out kept; a call without a key
+answers 401 like curl). Merge waits for the owner's `merge it` (B1, owner 2026-11-28:
+"don't do it now. merge if i approved").
+
+- [x] `ServiceGuard` exempts exactly `GET /docs`, `/redoc`, `/openapi.json` and the fixed
+  `/static/` asset directory of `dbig_contracts.docs_pages` (`OPEN_DOC_PATHS` /
+  `OPEN_DOC_PREFIXES`); every other route keeps decision 16. Pages load vendored
+  swagger-ui-dist 5.32.0 (Apache-2.0) and redoc 2.5.0 (MIT) from the wheel — byte-identical
+  to the npm registry tarballs (checked 2026-11-28), notices shipped beside them — because a
+  LAN-only caller has no route to a public CDN (the review of 2026-11-22 that turned the
+  pages off; now moot). Failing test first (L3): old assertions inverted, red `401 != 200`
+  before the fix, green after; the test also pins no-CDN, the asset bytes and that a live
+  `/v1/` probe still answers 401. Live uvicorn check: `/docs` `/redoc` `/openapi.json`
+  `/static/*` = 200 without a key, `/v1/contracts/schemas` = 401 without / 200 with, path
+  traversal on `/static/` = 404, `POST /openapi.json` = 401 (no method bypass). Docs same
+  commit (J13): USER_MANUAL, API.md + generator header, DEPLOY step 8, THREAT_MODEL boundary
+  5, ADR-001 decision 22, TECHNICAL_IMPLEMENTATION §services. Version 0.1.1 in all nine
+  manifests + `uv.lock`; `check_release_version.py v0.1.1` OK; wheel contains `static/`
+  (verified in the built artifact). Suite: 1465 passed / 69 skipped / 1 xfailed; ruff, mypy,
+  ci_check, deptry x5, package_isolation, rule_check clean locally.
+- [ ] After the owner writes `merge it`: merge to main, tag `v0.1.1`, GitHub release, then on
+  the app machine `DBIG_VERSION=0.1.1` + `docker compose pull && up -d --wait` and re-check
+  step 8 from a LAN browser.
+- [x] Owner batch (2026-11-28): "fix API.md / merge it / release / housekeeping" plus the
+  download-size ask. Done: (1) every model field without a description now has one (43 `—`
+  cells in API.md to 0, fixed at the root in `dbig_contracts.scan`, `dbig_requester.search`,
+  `dbig_planner.paths`/`plans`, `dbig_builder.api`; `schemas/ir-v1/` re-exported with
+  `scripts/export_schemas.py`); (2) `deploy/Dockerfile` layered per decision 23 — deps layer
+  (`uv sync --no-install-workspace`) ~70.9 MB shared by every release, code layer
+  `COPY /additions/.` 3.3 MB re-downloaded (measured; the first glob-COPY attempt flattened
+  directories and the build smoke test caught it); all five 0.1.1rc-test images build and
+  pass `serve --help` + venv import checks. Evidence: this ledger, ADR-001 decision 23,
+  `docker history` sizes above.
+
+## Previous change: move db-catalogue to app-machine (started 2026-11-22, branch `feat/app-machine`)
 
 Brief: the night-run brief (owner chat 2026-11-21/22). Ledger of the run:
 `docs/plans/app-machine/STATE.md`; measured rehearsal numbers:

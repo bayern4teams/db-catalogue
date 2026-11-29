@@ -27,7 +27,11 @@ tables join," "is this record valid." A private model answers questions in words
 | contracts | 8445 (`CONTRACTS_PORT`) | Validates a record against the catalogue's schemas | `validate` |
 
 Plain HTTP on the LAN only (owner decision 2026-11-21, review date 2027-05-21). `GET /healthz`
-needs no key; **every other route, `/openapi.json` included, needs a caller key.**
+needs no key, and neither does the documentation of any service: open
+`http://<app-machine address>:8443/docs` in a browser for the interactive page, or `/redoc`
+for the same document as a readable page, or `/openapi.json` for the raw schema (owner
+decision 2026-11-28). **Every other route needs a caller key**, including every call the
+`/docs` page can make: its "Try it out" answers `401` without one.
 
 ## 2. Before you start
 
@@ -70,15 +74,18 @@ needs no key; **every other route, `/openapi.json` included, needs a caller key.
 3. **[app machine]** Recreate each changed service so it reads the file again, in
    `~/db-catalogue/deploy`: `docker compose --env-file .env up -d --force-recreate requester`
    (the service's own name).
-4. **[your machine]** Check, for each service:
+4. **[your machine]** Check the key on each service with one of the real calls in section 4
+   (a documentation route no longer proves anything — `/docs` and `/openapi.json` answer to
+   anyone on the LAN since 2026-11-28):
 
    ```bash
    curl -s -o /dev/null -w '%{http_code}\n' \
-     -H "Authorization: Bearer $KEY" http://<app-machine address>:8443/openapi.json
+     -H "Authorization: Bearer ***" \
+     "http://<app-machine address>:8443/v1/catalogue/search?query=ping"
    ```
 
    `200` means the key works there. `401` means the key is not listed on that service (or is
-   expired or mistyped).
+   expired or mistyped); `403` means it is listed but lacks that route's scope.
 
 ## 4. The API, one call per service
 

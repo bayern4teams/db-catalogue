@@ -16,17 +16,45 @@ from .errors import OperatorError
 class ScanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    ir_version: str = "1.0"
-    id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
-    source_id: str = Field(min_length=1)
-    scopes: list[str] = Field(min_length=1)
-    capabilities: list[Literal["metadata", "sample", "history"]] = Field(min_length=1)
-    reason: str = Field(min_length=1, max_length=256)
-    requester_id: str = Field(min_length=1)
-    idempotency_key: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
-    issued_at: datetime
-    expires_at: datetime
-    reply_location: str = Field(min_length=1)
+    ir_version: str = Field(default="1.0", description="Request format version, major 1 only.")
+    id: str = Field(
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description="The scan request id: names the scan everywhere (collector status, assembly).",
+    )
+    source_id: str = Field(
+        min_length=1,
+        description="The database to scan, one of the operator's `sources.toml` ids.",
+    )
+    scopes: list[str] = Field(
+        min_length=1,
+        description="Namespaces (schemas, databases) the collector may read; each must be in "
+        "the operator's list for this source.",
+    )
+    capabilities: list[Literal["metadata", "sample", "history"]] = Field(
+        min_length=1,
+        description="What to collect: structure only (`metadata`), plus value samples, plus "
+        "server history. `metadata` is all v1 deployments serve.",
+    )
+    reason: str = Field(
+        min_length=1, max_length=256, description="Why the scan runs; stored for the operator."
+    )
+    requester_id: str = Field(min_length=1, description="Who asked, for the operator's log.")
+    idempotency_key: str = Field(
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description="A resubmit with the same key and same content is not run twice.",
+    )
+    issued_at: datetime = Field(description="UTC time the request was made.")
+    expires_at: datetime = Field(
+        description="UTC deadline; a scan not started by it fails as expired."
+    )
+    reply_location: str = Field(
+        min_length=1,
+        description="Where the receipt goes; `local-receipt` is the only v1 value.",
+    )
 
     @field_validator("ir_version")
     @classmethod
@@ -49,22 +77,35 @@ class ScanRequest(BaseModel):
 class SignedScanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    request: ScanRequest
-    key_id: str
-    signature: str = Field(pattern=r"^[0-9a-f]{64}$")
+    request: ScanRequest = Field(description="The scan request itself, unchanged.")
+    key_id: str = Field(description="Which signing key signed it; the collector knows its keys.")
+    signature: str = Field(
+        pattern=r"^[0-9a-f]{64}$",
+        description="HMAC-SHA-256 hex of the canonical request, verifying the sender.",
+    )
 
 
 class ScanReceipt(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    ir_version: str = "1.0"
-    request_id: str
-    status: Literal["submitted", "queued", "running", "complete", "failed"]
-    received_at: datetime
-    bundle_path: str | None = None
+    ir_version: str = Field(default="1.0", description="Receipt format version, major 1 only.")
+    request_id: str = Field(description="The `id` of the scan request this receipt answers.")
+    status: Literal["submitted", "queued", "running", "complete", "failed"] = Field(
+        description="How far the scan got; poll until `complete` or `failed`."
+    )
+    received_at: datetime = Field(description="UTC time the collector accepted the request.")
+    bundle_path: str | None = Field(
+        default=None,
+        description="Where the sealed bundle was written, once complete (shared volume path).",
+    )
     # Why a scan failed: the collector's one-line operator message, or only the exception type
     # for anything else, whose text could carry connection details. Absent unless failed.
-    error: str | None = Field(default=None, max_length=1024)
+    error: str | None = Field(
+        default=None,
+        max_length=1024,
+        description="Why the scan failed (an operator message, never raw connection details); "
+        "absent unless status is `failed`.",
+    )
 
 
 def sign_scan(request: ScanRequest, key_id: str, key: bytes) -> SignedScanRequest:

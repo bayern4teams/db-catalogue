@@ -18,6 +18,7 @@ from typing import Annotated, Any
 from fastapi import Body, FastAPI, HTTPException
 from pydantic import ValidationError
 
+from .docs_pages import enable_docs
 from .errors import describe_validation
 from .schemas import ADAPTERS, json_schemas
 from .security import KEYS_FILE_ENV, SecretReferenceError, load_caller_keys, serve_refusal
@@ -30,6 +31,7 @@ MAX_REQUESTS_PER_MINUTE = 120
 def create_app(keys_file: Path) -> FastAPI:
     schemas = json_schemas()
     app = FastAPI(title="DBIG contracts", docs_url=None, redoc_url=None)
+    enable_docs(app, title="DBIG contracts")
     app.add_middleware(
         ServiceGuard,
         keys=load_caller_keys(keys_file),

@@ -135,27 +135,66 @@ def _indexed_text(text: str | None) -> str:
 class SearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    query: str = PydanticField(default="", max_length=256)
-    source_id: str | None = None
-    # Several sources at once, set by `ask` when a question names an engine or a source.
-    source_ids: list[str] | None = None
-    # Only tables, collections and views, set by `ask` for a list question.
-    objects_only: bool = False
-    kind: str | None = None
-    data_type: str | None = None
-    # Fields whose type falls in this category of `type_categories`, set by `ask` for a question
-    # about a type (B6).
-    type_category: str | None = None
-    tag: str | None = None
-    capability: str | None = None
-    evidence_status: str | None = None
-    max_age_seconds: int | None = PydanticField(default=None, ge=0)
-    limit: int = PydanticField(default=20, ge=1, le=100)
-    offset: int = PydanticField(default=0, ge=0)
-    # "all": every term must match, for an operator's explicit query. "any": entries are ranked
-    # by how well they match any term, for a question in natural language, where requiring every
-    # word ("which table stores ...") would match nothing.
-    match: Literal["all", "any"] = "all"
+    query: str = PydanticField(
+        default="",
+        max_length=256,
+        description="Words to look for; matched as prefixes against names, owning tables and "
+        "comments. Empty means every entry the other filters allow.",
+    )
+    source_id: str | None = PydanticField(
+        default=None, description="Only entries from this source (`sources.toml` id)."
+    )
+    source_ids: list[str] | None = PydanticField(
+        default=None,
+        description="Several sources at once; set by `ask` when a question names an engine or "
+        "a source.",
+    )
+    objects_only: bool = PydanticField(
+        default=False,
+        description="Only tables, collections and views; set by `ask` for a list question.",
+    )
+    kind: str | None = PydanticField(
+        default=None,
+        description="Only this entry kind: `table`, `field`, `view`, `collection`, ...",
+    )
+    data_type: str | None = PydanticField(
+        default=None,
+        description="Only fields of this data type, for example `varchar` or `bigint`.",
+    )
+    type_category: str | None = PydanticField(
+        default=None,
+        description="Only fields whose type falls in this category of `type_categories`; "
+        "set by `ask` for a question about a type (B6).",
+    )
+    tag: str | None = PydanticField(
+        default=None, description="Only entries carrying this operator tag."
+    )
+    capability: str | None = PydanticField(
+        default=None,
+        description="Only entries collected with this capability (`metadata`, `sample`).",
+    )
+    evidence_status: str | None = PydanticField(
+        default=None,
+        description="Only relationships in this review state (`proposed`, `confirmed`, ...).",
+    )
+    max_age_seconds: int | None = PydanticField(
+        default=None,
+        ge=0,
+        description="Drop entries whose scan is older than this; the answer says PARTIAL when "
+        "anything was dropped.",
+    )
+    limit: int = PydanticField(
+        default=20, ge=1, le=100, description="Most results to return (1 to 100)."
+    )
+    offset: int = PydanticField(
+        default=0, ge=0, description="Skip this many ranked results; use with limit to page."
+    )
+    match: Literal["all", "any"] = PydanticField(
+        default="all",
+        description="`all`: every term must match, for an operator's explicit query. "
+        "`any`: entries are ranked by how well they match any term, for a question in "
+        "natural language, where requiring every word would match nothing.",
+    )
 
 
 def _database(state: Path) -> Path:

@@ -18,6 +18,7 @@ from pathlib import Path
 
 from dbig_contracts import jobs
 from dbig_contracts.artifact import read_artifact
+from dbig_contracts.docs_pages import enable_docs
 from dbig_contracts.errors import OperatorError
 from dbig_contracts.security import service_keys
 from dbig_contracts.service import ServiceGuard
@@ -35,7 +36,11 @@ BUNDLE_NAME = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
 class AssemblyBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    bundles: list[str] = Field(min_length=1, max_length=64)
+    bundles: list[str] = Field(
+        min_length=1,
+        max_length=64,
+        description="Finished scan request ids (one bundle each) to join into one snapshot.",
+    )
 
 
 def _service(config: BuilderConfig) -> ServiceConfig:
@@ -47,6 +52,7 @@ def _service(config: BuilderConfig) -> ServiceConfig:
 def create_app(config: BuilderConfig) -> FastAPI:
     service = _service(config)
     app = FastAPI(title="DBIG catalog builder", docs_url=None, redoc_url=None)
+    enable_docs(app, title="DBIG catalog builder")
     app.add_middleware(
         ServiceGuard,
         keys=service_keys(service.api_key_env, purpose="builder API bearer token"),

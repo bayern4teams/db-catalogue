@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from dbig_contracts.docs_pages import enable_docs
 from dbig_contracts.scan import ScanRequest
 from dbig_contracts.security import service_keys
 from dbig_contracts.service import ServiceGuard
@@ -25,7 +26,12 @@ ROUTE_SCOPES = {
 
 
 class QuestionBody(BaseModel):
-    question: str = Field(min_length=1, max_length=1024)
+    question: str = Field(
+        min_length=1,
+        max_length=1024,
+        description="The catalogue question, in plain words. A lineage question is refused"
+        " with LINEAGE_REQUIRES_PLANNER: the planner answers those.",
+    )
 
 
 class QuestionResponse(BaseModel):
@@ -45,12 +51,16 @@ class QuestionResponse(BaseModel):
 
 
 class ScanBody(BaseModel):
-    request: ScanRequest
-    adapter: Literal["bundle", "http"]
+    request: ScanRequest = Field(description="The scan request to run.")
+    adapter: Literal["bundle", "http"] = Field(
+        description="`http`: the requester signs and hands the scan to the collector service. "
+        "`bundle`: a scheduler-signed bundle dropped on the shared volume."
+    )
 
 
 def create_app(config: RequesterConfig) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None)
+    enable_docs(app, title="DBIG requester")
     app.add_middleware(
         ServiceGuard,
         keys=service_keys(config.api_key_env, purpose="requester API bearer token"),

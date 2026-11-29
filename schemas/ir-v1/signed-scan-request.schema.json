@@ -4,6 +4,7 @@
       "additionalProperties": false,
       "properties": {
         "capabilities": {
+          "description": "What to collect: structure only (`metadata`), plus value samples, plus server history. `metadata` is all v1 deployments serve.",
           "items": {
             "enum": [
               "metadata",
@@ -17,11 +18,13 @@
           "type": "array"
         },
         "expires_at": {
+          "description": "UTC deadline; a scan not started by it fails as expired.",
           "format": "date-time",
           "title": "Expires At",
           "type": "string"
         },
         "id": {
+          "description": "The scan request id: names the scan everywhere (collector status, assembly).",
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[A-Za-z0-9_-]+$",
@@ -29,6 +32,7 @@
           "type": "string"
         },
         "idempotency_key": {
+          "description": "A resubmit with the same key and same content is not run twice.",
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[A-Za-z0-9_-]+$",
@@ -37,31 +41,37 @@
         },
         "ir_version": {
           "default": "1.0",
+          "description": "Request format version, major 1 only.",
           "title": "Ir Version",
           "type": "string"
         },
         "issued_at": {
+          "description": "UTC time the request was made.",
           "format": "date-time",
           "title": "Issued At",
           "type": "string"
         },
         "reason": {
+          "description": "Why the scan runs; stored for the operator.",
           "maxLength": 256,
           "minLength": 1,
           "title": "Reason",
           "type": "string"
         },
         "reply_location": {
+          "description": "Where the receipt goes; `local-receipt` is the only v1 value.",
           "minLength": 1,
           "title": "Reply Location",
           "type": "string"
         },
         "requester_id": {
+          "description": "Who asked, for the operator's log.",
           "minLength": 1,
           "title": "Requester Id",
           "type": "string"
         },
         "scopes": {
+          "description": "Namespaces (schemas, databases) the collector may read; each must be in the operator's list for this source.",
           "items": {
             "type": "string"
           },
@@ -70,6 +80,7 @@
           "type": "array"
         },
         "source_id": {
+          "description": "The database to scan, one of the operator's `sources.toml` ids.",
           "minLength": 1,
           "title": "Source Id",
           "type": "string"
@@ -94,13 +105,16 @@
   "additionalProperties": false,
   "properties": {
     "key_id": {
+      "description": "Which signing key signed it; the collector knows its keys.",
       "title": "Key Id",
       "type": "string"
     },
     "request": {
-      "$ref": "#/$defs/ScanRequest"
+      "$ref": "#/$defs/ScanRequest",
+      "description": "The scan request itself, unchanged."
     },
     "signature": {
+      "description": "HMAC-SHA-256 hex of the canonical request, verifying the sender.",
       "pattern": "^[0-9a-f]{64}$",
       "title": "Signature",
       "type": "string"
