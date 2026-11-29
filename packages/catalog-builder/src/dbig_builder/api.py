@@ -36,7 +36,11 @@ BUNDLE_NAME = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
 class AssemblyBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    bundles: list[str] = Field(min_length=1, max_length=64)
+    bundles: list[str] = Field(
+        min_length=1,
+        max_length=64,
+        description="Finished scan request ids (one bundle each) to join into one snapshot.",
+    )
 
 
 def _service(config: BuilderConfig) -> ServiceConfig:

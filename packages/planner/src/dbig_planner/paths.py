@@ -20,10 +20,16 @@ from .graph import load_graph
 class PathRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    from_id: str = Field(min_length=1)
-    to_id: str = Field(min_length=1)
-    max_hops: int | None = Field(default=None, ge=1, le=10)
-    max_paths: int | None = Field(default=None, ge=1, le=100)
+    from_id: str = Field(
+        min_length=1, description="Catalogue object id (`object:...`) to start from."
+    )
+    to_id: str = Field(min_length=1, description="Catalogue object id to reach.")
+    max_hops: int | None = Field(
+        default=None, ge=1, le=10, description="Longest path to look for (default 6)."
+    )
+    max_paths: int | None = Field(
+        default=None, ge=1, le=100, description="Most paths to return (default 5)."
+    )
 
 
 def _cache(directory: Path) -> sqlite3.Connection:

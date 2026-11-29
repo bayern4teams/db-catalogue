@@ -18,8 +18,16 @@ from .paths import load_path
 class PlanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    path_id: str = Field(pattern=r"^[0-9a-f]{64}$")
-    max_rows: int | None = Field(default=None, ge=1, le=100_000)
+    path_id: str = Field(
+        pattern=r"^[0-9a-f]{64}$",
+        description="A `path_id` from `POST /v1/join-paths` or `/v1/lineage/paths`.",
+    )
+    max_rows: int | None = Field(
+        default=None,
+        ge=1,
+        le=100_000,
+        description="Row cap written into the plan; the plan is never run by the planner.",
+    )
 
 
 def _table(item: dict, alias: str) -> exp.Table:

@@ -11,6 +11,7 @@
         }
       ],
       "default": null,
+      "description": "Where the sealed bundle was written, once complete (shared volume path).",
       "title": "Bundle Path"
     },
     "error": {
@@ -24,23 +25,28 @@
         }
       ],
       "default": null,
+      "description": "Why the scan failed (an operator message, never raw connection details); absent unless status is `failed`.",
       "title": "Error"
     },
     "ir_version": {
       "default": "1.0",
+      "description": "Receipt format version, major 1 only.",
       "title": "Ir Version",
       "type": "string"
     },
     "received_at": {
+      "description": "UTC time the collector accepted the request.",
       "format": "date-time",
       "title": "Received At",
       "type": "string"
     },
     "request_id": {
+      "description": "The `id` of the scan request this receipt answers.",
       "title": "Request Id",
       "type": "string"
     },
     "status": {
+      "description": "How far the scan got; poll until `complete` or `failed`.",
       "enum": [
         "submitted",
         "queued",
