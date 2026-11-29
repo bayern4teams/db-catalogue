@@ -15,7 +15,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-SOURCE = ("packages", "scripts", ":(exclude)**/tests/**", ":(exclude)scripts/rule_check.py")
+# C5: reason=vendored third-party documentation assets (swagger-ui-dist, redoc) contain the
+# word TODO inside their minified bundles; not our code, never edited here. Files are copied
+# byte-for-byte from the npm registry (hashes in TECHNICAL_IMPLEMENTATION).
+# approved=owner, 2026-11-28 (batch "fix API.md / merge it / release"); review=2027-05-28.
+SOURCE = (
+    "packages",
+    "scripts",
+    ":(exclude)**/tests/**",
+    ":(exclude)scripts/rule_check.py",
+    ":(exclude)packages/contracts/src/dbig_contracts/static/**",
+)
 STUB = re.compile(r"\b(TODO|FIXME)\b(?!\.md)")
 DOCS_LINE = re.compile(r"^Docs:", re.MULTILINE)
 # The two files below quote exceptions as test data, so they are not checked for them.
