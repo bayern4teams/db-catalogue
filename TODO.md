@@ -30,6 +30,16 @@ answers 401 like curl). Merge waits for the owner's `merge it` (B1, owner 2026-1
 - [ ] After the owner writes `merge it`: merge to main, tag `v0.1.1`, GitHub release, then on
   the app machine `DBIG_VERSION=0.1.1` + `docker compose pull && up -d --wait` and re-check
   step 8 from a LAN browser.
+- [x] Owner batch (2026-11-28): "fix API.md / merge it / release / housekeeping" plus the
+  download-size ask. Done: (1) every model field without a description now has one (43 `—`
+  cells in API.md to 0, fixed at the root in `dbig_contracts.scan`, `dbig_requester.search`,
+  `dbig_planner.paths`/`plans`, `dbig_builder.api`; `schemas/ir-v1/` re-exported with
+  `scripts/export_schemas.py`); (2) `deploy/Dockerfile` layered per decision 23 — deps layer
+  (`uv sync --no-install-workspace`) ~70.9 MB shared by every release, code layer
+  `COPY /additions/.` 3.3 MB re-downloaded (measured; the first glob-COPY attempt flattened
+  directories and the build smoke test caught it); all five 0.1.1rc-test images build and
+  pass `serve --help` + venv import checks. Evidence: this ledger, ADR-001 decision 23,
+  `docker history` sizes above.
 
 ## Previous change: move db-catalogue to app-machine (started 2026-11-22, branch `feat/app-machine`)
 

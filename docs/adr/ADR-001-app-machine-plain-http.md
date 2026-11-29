@@ -27,6 +27,7 @@ All decisions below are the owner's; the words column is quoted from the brief.
 | 20 | Database connections may be plain too, per database, with the same switch and review date (2026-11-22). | "about TLS for now we don't want it. we will provide it later not now"; answer "A1" |
 | 21 | One collector serves any number of databases, listed in `deploy/sources.toml` with one login file each; the three fixed slots are gone (2026-11-22). | "everything should be dynamic"; answer "B1" |
 | 22 | Open the documentation on the LAN: `/docs` (Swagger, Try-it-out kept), `/redoc` and `/openapi.json` answer without a caller key; every other route keeps decision 16. The pages load vendored JavaScript from inside the wheel, never a CDN (2026-11-28). | "i want to do B"; Q1 "a", Q2 "both", Q4 "a" |
+| 23 | `deploy/Dockerfile` splits the image into a stable dependency layer and a small per-release code layer, so a release update downloads only the changed part (2026-11-28). | "i don't want for each release to download all of the images i only want to download change one… rearranging DOCKERFILE could help" |
 
 ## What changes in the code, and what does not
 
