@@ -33,7 +33,13 @@ scripts/scale_benchmark.py before/after runs). Fact for the teams: sampling is
 OFF end to end today (metadata-only capability), so no edge can reach
 `verified` from measurement \\u2014 p7 + a per-source capability decision first. Plans branch state: merged to main
 (`715686d`), NOT pushed except on owner word (owner chose: push origin
-GitHub only — pending execution when the wave work resumes).
+GitHub only — executed: plans+ledger pushed to GitHub after the owner approved
+redacting the 7 unpushed commits (public repo, ADR-001 placeholders now in
+those files; old objects pruned, verified zero facts in any reachable blob);
+GitLab still unreachable, lags. Side finding fixed: the CI Docs gate was RED
+since 2026-11-29 (5 Vale errors from the open-api-docs merge); fixed in
+3083d75 and both Docs checks and full CI are now GREEN on main (runs
+52085437872 / 52085437992, gh run watch).
 
 ## Current change: external team asks 2026-12 — plans written (started 2026-12-27, branch `docs/external-asks-202612`)
 
