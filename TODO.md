@@ -281,6 +281,7 @@ Source: `docs/improvement-report.md` on `docs/improvement-report` at b505b83. Ru
 
 - [x] Wrote GLOSSARY.md, ARCHITECTURE.md, docs/LESSONS.md; rewrote README.md; added the code map to TECHNICAL_IMPLEMENTATION.md. Independent review (opus) checked 62 claims; the real findings are fixed. Docs checks are blocking again in `docs.yml` and `.gitlab-ci.yml` (user, 2026-11-07: option 1, fix AGENTS.md lint). AGENTS.md general block got lint-only edits (table separator, quote style, tool names in code spans or capitalised); copy them to the other projects.
 - [ ] Not done, found in review (strict pytest, the `release.yml` mypy path and the `jsonschema` dependency are fixed on `chore/ponytail`): `dbig-requester index` traceback on a signed snapshot, sections 5-11, 13, 16, 17.2-17.5 of TECHNICAL_IMPLEMENTATION.md not re-verified.
+
 ## Current change: Phase 7 (started 2026-10-24)
 
 Plan `docs/plans/PHASE7_LOCAL_PLAN.md` (owner-approved 2026-10-20); state in `docs/plans/phase7/HANDOFF.md` (items, DEC-23 onward, next action). Branch `fix/phase7` from `verify/live-20261020` at `30eb6ce`; local only, never merged.
