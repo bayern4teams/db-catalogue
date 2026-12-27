@@ -2,6 +2,25 @@
 
 Update this file when work starts, a fact changes, a decision is needed, a check runs, or work finishes. Do not batch updates at the end. Use `- [ ]`, `- [x]`, or `- [~]` (in progress); add a short evidence link/command with every completion. Ask the user about any question, suggestion, or debt as soon as it is discovered. All verified changes are committed. This ledger is a plan, not a claim of implemented runtime capability.
 
+## Current change: speed deep research (started 2026-12-27, owner: run it
+BEFORE the implementation branch work; owner will still name the implementer)
+
+Owner answers (2026-12-27, quoted): D15 "all of them" — every speed pain is
+real (scan wall time, API latency, model path), rank by measured evidence;
+D16 collector may go BOUNDED-PARALLEL per source ("Bounded parallel per
+source (e.g. 4 workers, configurable)") against customer databases; D17
+"first don't increase resource. we should first improve our algorith and our
+code not resources" — all speedups must land INSIDE the current limits
+(1g/pids 128 on 42 stay; vLLM reservation declined for now). Two parallel
+research agents dispatched (codebase phase-by-phase audit + external
+techniques incl. pg_stats-based profiling without scans, HLL/hash
+containment, FTS bulk patterns, vLLM batching): transcripts
+`~/.hermes/cache/delegation/live/deleg_7f908fff/task-0.log`, `task-1.log`.
+Deliverable: `docs/plans/external-asks-202612/p19-speed.md` ranked by
+measured evidence, per owner rule. Plans branch state: merged to main
+(`715686d`), NOT pushed except on owner word (owner chose: push origin
+GitHub only — pending execution when the wave work resumes).
+
 ## Current change: external team asks 2026-12 — plans written (started 2026-12-27, branch `docs/external-asks-202612`)
 
 Owner follow-up batch (chat 2026-12-27, second round) — decisions and facts:
