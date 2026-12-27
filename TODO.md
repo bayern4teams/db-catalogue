@@ -67,7 +67,7 @@ files + bundles diffbot-pg-1/zoominfo-ch-2/linkedin-ch-2; requester index 3
 sources / 402 entries / 80 relationship rows) but stale since 2026-11-25 with
 partial_reasons MODEL_REVIEW_FAILED+MODEL_TIMEOUT (their complaints observed
 live); the engines on 8101/8104 are ClickHouse, not Postgres; `dbig_reader`
-already existed on diffbot-pg — NOTHING was created or changed on <bench-box address>
+already existed on diffbot-pg — NOTHING was created or changed on the bench box
 (aborted at the existing-role guard; no credentials file written).
 
 Five messages from the merge-engine / ER-service / enrichment-engine side
