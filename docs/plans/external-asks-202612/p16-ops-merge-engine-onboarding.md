@@ -50,7 +50,7 @@ snapshot is STALE (`as_of` 2026-11-25 — one month) and `completeness: partial`
 with `partial_reasons = [MODEL_REVIEW_FAILED, MODEL_TIMEOUT]` — their two
 complaints ("partial" opacity, model timeouts) observed live by us. The
 `dbig_reader` PG role pre-exists with an operator-known password (found
-existing; nothing was created or modified on <bench-box address> by this plan round).
+existing; nothing was created or modified on `<bench-box address>` by this plan round).
 Action for the wave: re-run the refresh once p13/p17 land, then reply to them
 with the key offer + this status. What stays true regardless of mechanism is
 the ACCOUNT SPEC (below): every engine needs a least-privilege read-only

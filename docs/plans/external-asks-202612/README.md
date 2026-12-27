@@ -23,11 +23,11 @@ the current code state with `path::symbol` citations checked at `30a750a`.
 | D11 (F-a CLOSED) | Self-service credential flow | "first human make enrich app authorized to db-catalogue then everything else should be automatic... could it possible? deep research" | `p17` answer: yes — one human key issuance per team, then registration WITH credentials over HTTP into a collector-owned store |
 | D12 | Credential-route transport | "i accept option A" | the registration POST carries the password once over the plain-LAN posture, covered by ADR-001 decisions 14/20; THREAT_MODEL paragraph + ADR-001 dated amendment ship with p17 |
 | D13 | Setup UI | "in addition i want you to implement simple setup UI page... full detail setup page" | new `p18` — one self-contained page at `/setup` on the requester: validate key, register database (password once), trigger scans, see freshness; key issuance stays out (human-file rule) |
-| D14 (fact) | Their origins | measured live 2026-12-27, see p16 | already registered AND scanned (stale Nov-25 snapshot, `partial` for MODEL reasons); nothing was created or changed on <bench-box address> |
+| D14 (fact) | Their origins | measured live 2026-12-27, see p16 | already registered AND scanned (stale Nov-25 snapshot, `partial` for MODEL reasons); nothing was created or changed on `<bench-box address>` |
 
 Live facts measured on the app machine (owner: "its username is
 the deploy account on the app machine"): `DBIG_ALLOW_PLAIN_LAN=1` SET in the running requester
-env; five `dbig-*` containers healthy 5 days on <app-machine address>:8441-8445; image
+env; five `dbig-*` containers healthy 5 days on `<app-machine address>`:8441-8445; image
 `0.1.1`; deploy dir `<deploy dir on the app machine>`; key files hold
 `ops(*)`, `requester(scan)` (collector) and `enrichment-engine` (requester
 `search/ask/scan/reindex`, builder `assemble`, planner `plan/graph`, collector

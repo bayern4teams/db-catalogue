@@ -34,7 +34,7 @@ should modify some endpoints to handle these issue") — a new workstream p17
 loses its per-database TOML drafts; live facts from the app machine (owner:
 "its username is the deploy account on the app machine"): `DBIG_ALLOW_PLAIN_LAN=1` SET (measured
 in the running requester's env), five `dbig-*` containers up 5 days healthy on
-<app-machine address>:8441-8445, image tag 0.1.1, deploy dir
+`<app-machine address>`:8441-8445, image tag 0.1.1, deploy dir
 `<deploy dir on the app machine>`, caller key files hold `ops(*)`,
 `requester(scan)` on the collector and **`enrichment-engine` already issued**
 (requester search/ask/scan/reindex; builder assemble; planner plan/graph;
