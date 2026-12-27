@@ -2,6 +2,44 @@
 
 Update this file when work starts, a fact changes, a decision is needed, a check runs, or work finishes. Do not batch updates at the end. Use `- [ ]`, `- [x]`, or `- [~]` (in progress); add a short evidence link/command with every completion. Ask the user about any question, suggestion, or debt as soon as it is discovered. All verified changes are committed. This ledger is a plan, not a claim of implemented runtime capability.
 
+## Current change: external team asks 2026-12 — plans written (started 2026-12-27, branch `docs/external-asks-202612`)
+
+Five messages from the merge-engine / ER-service / enrichment-engine side
+(three 2026-12-17, two undated, all citing HEAD `30a750a`) arrived with 30+
+numbered asks. Two read-only research passes over the repo (reports:
+`~/.hermes/cache/delegation/live/deleg_699c2a8c/task-0.log`,
+`task-1.log`; key claims re-verified by the lead per I4) plus owner decisions
+D1-D5 (chat 2026-12-27, quoted in the plan README) produced one plan file per
+workstream in `docs/plans/external-asks-202612/` (README = ask-to-workstream
+map, phasing, cross-cutting impact matrix). No implementation started.
+
+- [x] Plans: `p1` relationships route, `p2` hop columns + batch, `p3` as_of +
+  live receipts + partial_reasons, `p4` guard headers + key hardening (their
+  bearer-becomes-path claim re-checked: not reachable, `service_keys` fails
+  closed; hardened anyway), `p5` OpenAPI truth + schema/doc fixes, `p6`
+  profiles into snapshot + fields route (D3), `p7` trusted sampling option D +
+  ScanRequest sample_rows (D2, benchmark gate + option-B replay gate before
+  merge), `p8` RI defect report (counts in snapshot, digests bundle-only),
+  `p9` POLYMORPHIC_CANDIDATE (marker, never joinable, their industry_id
+  incident as a fixture), `p10` role proposals (one taxonomy, A5 shape), `p11`
+  enum/CHECK value sets (D1, ADR + THREAT_MODEL amendment), `p12` decisions
+  over HTTP (audit, `decisions` scope), `p13` `/v1/builder/refresh` +
+  machine-readable sequence (D5), `p14` async questions (backlog, trigger
+  defined), `p15` semantic pilot (measurement gate, removable by deleting
+  config), `p16` ops (keys for `merge-engine` in three key files, sources
+  drafts, account spec reply).
+- [ ] Question for the owner (blocks `p16` only): which machine runs the live
+  deployment ("the app machine" in USER_MANUAL) and is `DBIG_ALLOW_PLAIN_LAN=1`
+  set in its running environment? Not checked from here.
+- [ ] Assumption to confirm (D4 wording): phase 1 = headers, batch join-paths
+  and the semantic pilot now; async questions stay backlog.
+- [ ] When each plan is implemented: copy D1 (and any new ruling) into
+  `docs/adr/`, and mark `TECHNICAL_IMPLEMENTATION.md` / `ARCHITECTURE.md` /
+  `README.md` sections affected per J13 (each plan names its files).
+- Docs decision for this commit (J13): new folder `docs/plans/external-asks-
+  202612/` only; README.md / ARCHITECTURE.md / TECHNICAL_IMPLEMENTATION.md
+  untouched — no capability claim changes (these are plans, not runtime).
+
 ## Current change: open the API documentation on the LAN (started 2026-11-28, branch `feat/open-api-docs`)
 
 Owner ask: "could you bring out /docs of each service out of authorization?" — answers
