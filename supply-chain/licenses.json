@@ -94,10 +94,10 @@
     "evidence": "spdx-expression",
     "release_url": "https://pypi.org/pypi/fastapi/0.141.1/json"
   },
-  "filelock==4.2.9": {
+  "filelock==4.7.0": {
     "declaration": "MIT",
     "evidence": "spdx-expression",
-    "release_url": "https://pypi.org/pypi/filelock/4.2.9/json"
+    "release_url": "https://pypi.org/pypi/filelock/4.7.0/json"
   },
   "googleapis-common-protos==1.75.3": {
     "declaration": "Apache-2.0",
@@ -299,10 +299,10 @@
     "evidence": "spdx-expression",
     "release_url": "https://pypi.org/pypi/opentelemetry-semantic-conventions/0.66b2/json"
   },
-  "orjson==3.12.0": {
+  "orjson==3.13.0": {
     "declaration": "MPL-2.0 AND (Apache-2.0 OR MIT)",
     "evidence": "spdx-expression",
-    "release_url": "https://pypi.org/pypi/orjson/3.12.0/json"
+    "release_url": "https://pypi.org/pypi/orjson/3.13.0/json"
   },
   "ormsgpack==1.12.2": {
     "declaration": "Apache-2.0 OR MIT",
