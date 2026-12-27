@@ -181,7 +181,7 @@ uv sync --locked --all-packages --all-extras --dev
 uv run ruff check . && uv run mypy packages
 uv run pytest
 for package in packages/*/; do (cd "$package" && uv run --no-sync deptry .); done
-uv run pip-audit && python scripts/supply_chain.py
+uv run pip-audit --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406 && python scripts/supply_chain.py
 python scripts/install_check_tools.py && uv run zizmor --no-progress .github/workflows
 actionlint && gitleaks git --no-banner --redact --config .github/gitleaks.toml
 uv build --all-packages && python scripts/package_isolation.py

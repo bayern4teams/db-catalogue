@@ -40,7 +40,13 @@ jobs:
           uv run ruff check .
           uv run mypy packages
           uv run pytest
-          uv run pip-audit
+          # C5 exception (user approved 2026-12-27, review by 2027-01-15):
+          # orjson 3.13.0 (latest release; transitive of langgraph-sdk /
+          # langchain-core only — its JSON path never sees anything outside our
+          # own private vLLM) is flagged by PYSEC-2026-4403/4404/4405/4406 with
+          # no upstream fix released; drop these ignores the day a patched
+          # orjson ships (always-latest pin rule re-checks every release).
+          uv run pip-audit --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
       - name: Refresh all developer graphs
         run: |
           python -m pip install graphifyy==0.9.134 codebase-memory-mcp==0.13.0

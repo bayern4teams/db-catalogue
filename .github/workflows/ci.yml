@@ -77,7 +77,13 @@ jobs:
           uv run mypy packages
           uv run pytest
           for package in packages/*/; do (cd "$package" && uv run --no-sync deptry .); done
-          uv run pip-audit
+          # C5 exception (user approved 2026-12-27, review by 2027-01-15):
+          # orjson 3.13.0 (latest release; transitive of langgraph-sdk /
+          # langchain-core only — its JSON path never sees anything outside our
+          # own private vLLM) is flagged by PYSEC-2026-4403/4404/4405/4406 with
+          # no upstream fix released; drop these ignores the day a patched
+          # orjson ships (always-latest pin rule re-checks every release).
+          uv run pip-audit --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
           uv run zizmor --no-progress .github/workflows
           python scripts/supply_chain.py
 
