@@ -221,7 +221,7 @@ curl -s -o /dev/null -w '%{http_code}\n' $APP:8443/v1/catalogue/search
 curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer ***" $APP:8443/v1/catalogue/search
 ```
 
-Check: five `200`, then `200` (`/docs` is open to the LAN, owner decision 22 — a browser on the
+Check: five `200`, then `200` (`/docs` is open to the LAN, owner decision 22; a browser on the
 network reads `http://<app-machine address>:<port>/docs` with no setup), then `401` (a real
 route, no key), then `200` (the same route with the key). The ports are the defaults;
 use yours if you changed `*_PORT` in `.env`.

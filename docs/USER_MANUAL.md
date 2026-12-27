@@ -75,7 +75,7 @@ decision 2026-11-28). **Every other route needs a caller key**, including every 
    `~/db-catalogue/deploy`: `docker compose --env-file .env up -d --force-recreate requester`
    (the service's own name).
 4. **[your machine]** Check the key on each service with one of the real calls in section 4
-   (a documentation route no longer proves anything — `/docs` and `/openapi.json` answer to
+   (a documentation route no longer proves anything: `/docs` and `/openapi.json` answer to
    anyone on the LAN since 2026-11-28):
 
    ```bash
