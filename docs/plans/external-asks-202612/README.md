@@ -19,8 +19,11 @@ the current code state with `path::symbol` citations checked at `30a750a`.
 | D7 | graft's `.gitignore` edit | "Keep it — commit as a small separate chore" | committed as `ec21212` |
 | D8 | merge-engine key grant | "Also decisions + refresh now — they are trusted" | `p16` grant table adds the two scopes at issuance time |
 | D9 | Source onboarding generality | "we should completely be general not specific per database... we should modify some endpoint to handle these issue" | `p17` (self-service HTTP source registration) replaces `p16`'s per-database TOML drafts |
-| D10 | Waves | "everything should fix and implement in one wave" | ALL workstreams (p1–p17) land in one wave on one implementation branch after the plans merge; internal ordering and per-workstream gates still apply |
-| D11 (pending F-a) | Self-service credential flow | "first human make enrich app authorized to db-catalogue then everything else should be automatic... could it possible? deep research" | `p17` answer: yes — one human key issuance per team, then registration WITH credentials over HTTP into a collector-owned store; open sub-question: plain-LAN posture (recommended, ADR-001) vs TLS-only for that one route |
+| D10 | Waves | "everything should fix and implement in one wave" | ALL workstreams (p1–p18) land in one wave on one implementation branch after the plans merge; internal ordering and per-workstream gates still apply |
+| D11 (F-a CLOSED) | Self-service credential flow | "first human make enrich app authorized to db-catalogue then everything else should be automatic... could it possible? deep research" | `p17` answer: yes — one human key issuance per team, then registration WITH credentials over HTTP into a collector-owned store |
+| D12 | Credential-route transport | "i accept option A" | the registration POST carries the password once over the plain-LAN posture, covered by ADR-001 decisions 14/20; THREAT_MODEL paragraph + ADR-001 dated amendment ship with p17 |
+| D13 | Setup UI | "in addition i want you to implement simple setup UI page... full detail setup page" | new `p18` — one self-contained page at `/setup` on the requester: validate key, register database (password once), trigger scans, see freshness; key issuance stays out (human-file rule) |
+| D14 (fact) | Their origins | measured live 2026-12-27, see p16 | already registered AND scanned (stale Nov-25 snapshot, `partial` for MODEL reasons); nothing was created or changed on <bench-box address> |
 
 Live facts measured on the app machine (owner: "its username is
 the deploy account on the app machine"): `DBIG_ALLOW_PLAIN_LAN=1` SET in the running requester
@@ -43,7 +46,8 @@ D1–D9 are these plans' decisions; the implementation commits must copy them in
 | msg#1 #3 RI defect report | `p8-ri-defect-report.md` |
 | msg#1 #4 / msg#3 item 3 / msg#5 ask 5 table+column roles | `p10-table-column-roles.md` |
 | msg#1 #5 reachability, caller key, as_of staleness | `p16-ops-merge-engine-onboarding.md`, `p3-freshness-and-receipts.md` |
-| msg#1 #6 / msg#2 prereq cataloguing their origins | `p17-source-registration.md` (mechanism) + `p16-ops-merge-engine-onboarding.md` (their specifics) |
+| msg#1 #6 / msg#2 prereq cataloguing their origins | `p17-source-registration.md` (mechanism) + `p16-ops-merge-engine-onboarding.md` (their specifics — measured: already registered + scanned, stale) |
+| owner add-on: setup UI page (D13) | `p18-setup-ui.md` |
 | msg#1 #7 / msg#2 G-3 / msg#4 weak 8 decisions over HTTP | `p12-decisions-api.md` |
 | msg#1 #8a requester.toml bearer claim | `p4-guard-headers-auth-hardening.md` (verdict: not a bug; hardening + reply) |
 | msg#1 #8b /static undocumented, #8c API.md scope/error claims, msg#1 nice-to-haves, msg#4 weak 7 | `p5-openapi-docs-schema-fixes.md` |

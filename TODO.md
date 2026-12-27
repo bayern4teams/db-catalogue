@@ -34,7 +34,22 @@ date 2027-05-21; caller keys today load once at `create_app` so p17 adds mtime
 hot-reload); open sub-question F-a = plain-LAN posture vs TLS-only for the
 credential route; owner: replies to the teams deferred ("No replies yet —
 implementation first"), plans merge to main on the owner's explicit word, then
-one implementation branch, tested and verified live.
+one implementation branch, tested and verified live. Fourth round (same day,
+owner answers): F-a/D12 accepted — the registration password POST rides the
+accepted plain-LAN posture (ADR-001 14/20), THREAT_MODEL + ADR amendment ship
+with p17; D13 new ask — "simple setup UI page... full detail setup page" —
+planned as p18 (`GET /setup` on the requester: key validation, source
+registration form, scan trigger, freshness panel; no key issuance in UI);
+merge approved ("i choose option A" = merge it + create the branch) but
+IMPLEMENTATION IS NOT MINE: owner will assign who implements; after the branch
+exists I STOP. Live discovery while preparing their accounts (D14): all three
+merge-engine origins are ALREADY registered + scanned on 42 (TOML + login
+files + bundles diffbot-pg-1/zoominfo-ch-2/linkedin-ch-2; requester index 3
+sources / 402 entries / 80 relationship rows) but stale since 2026-11-25 with
+partial_reasons MODEL_REVIEW_FAILED+MODEL_TIMEOUT (their complaints observed
+live); the engines on 8101/8104 are ClickHouse, not Postgres; `dbig_reader`
+already existed on diffbot-pg — NOTHING was created or changed on <bench-box address>
+(aborted at the existing-role guard; no credentials file written).
 
 Five messages from the merge-engine / ER-service / enrichment-engine side
 (three 2026-12-17, two undated, all citing HEAD `30a750a`) arrived with 30+

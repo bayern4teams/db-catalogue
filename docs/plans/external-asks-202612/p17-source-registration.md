@@ -150,4 +150,8 @@ backup (DEPLOY line + same handling as secrets today); drift TOML/registry
   contracts → collector → requester/planner/builder → deploy → docs, gates
   (golden regen, p7 replay gate, compatibility tests) per workstream still
   apply.
-- F-a (transport of the credential POST) — open, asked the same day.
+- F-a CLOSED (owner D12, 2026-12-27, verbatim "i accept option A"): the
+  credential POST rides the accepted plain-LAN posture (ADR-001 decisions
+  14/20, review 2027-05-21); THREAT_MODEL paragraph + ADR-001 amendment ship
+  with this workstream. The owner's follow-up (setup UI, `p18`) builds on the
+  routes created here.

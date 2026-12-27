@@ -38,14 +38,26 @@ secret ceremony; no code needed except p3.**
 
 ## Their origins (testdiffbot :5401 + zoominfo/linkedin :8101/:8104)
 
-SUPERSEDED MECHANISM (owner D9/D11): onboarding becomes fully self-service via
-`p17` (HTTP source registration, credentials included, collector-side store) —
-this workstream no longer drafts per-database TOML. What stays true regardless
-of mechanism is the ACCOUNT SPEC (below): every engine needs a least-privilege
-read-only account, and that account's fields are exactly what p17's
-registration payload carries (host, port, database, user, namespaces, and the
-account's password once, at registration). Until p17 ships, the TOML path
-(DEPLOY step 5) still works and the facts below are what it needs.
+MEASURED LIVE 2026-12-27 (answer to their ask #6, first hand): **already
+registered AND already scanned once.** `deploy/sources.toml` on 42 carries all
+three (`diffbot-pg` postgresql ns `diffbot`; `zoominfo-ch` clickhouse ns
+`testzoominfo`; `linkedin-ch` clickhouse ns `testlinkedin` — note: the
+zoominfo/linkedin engines are ClickHouse, not Postgres, despite the message's
+phrasing); login files present; bundles `diffbot-pg-1`, `zoominfo-ch-2`,
+`linkedin-ch-2` assembled into the live snapshot (3 sources, 402 entries, 80
+relationship rows in the requester index). What is actually true: the
+snapshot is STALE (`as_of` 2026-11-25 — one month) and `completeness: partial`
+with `partial_reasons = [MODEL_REVIEW_FAILED, MODEL_TIMEOUT]` — their two
+complaints ("partial" opacity, model timeouts) observed live by us. The
+`dbig_reader` PG role pre-exists with an operator-known password (found
+existing; nothing was created or modified on <bench-box address> by this plan round).
+Action for the wave: re-run the refresh once p13/p17 land, then reply to them
+with the key offer + this status. What stays true regardless of mechanism is
+the ACCOUNT SPEC (below): every engine needs a least-privilege read-only
+account, and that account's fields are exactly what p17's registration payload
+carries (host, port, database, user, namespaces, and the account's password
+once, at registration). Until p17 ships, the TOML path (DEPLOY step 5) still
+works.
 
 We CAN accept them with zero code: one `[[source]]` block per database in
 `deploy/sources.toml` + a scan capability `metadata` + scan requests as they
