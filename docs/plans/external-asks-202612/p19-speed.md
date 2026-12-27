@@ -38,8 +38,10 @@ A3. **Wake-don't-poll worker handoffs.** `scan_poll_seconds`/`poll_seconds`
     as fallback timeout; sqlite stays the source of truth. −≤10 s every
     refresh.
 
-## Tier B — algorithmic scaling fixes (the D17 tier; small data hides all of
-these — they matter at the 100k-field scale sources are headed for)
+## Tier B — algorithmic scaling fixes (the D17 tier)
+
+Small data hides all of these — they matter at the 100k-field scale sources
+are headed for.
 
 B1. **Search stops re-validating the whole snapshot per query.**
     `requester/search.py:53` → `read_artifact` per call: sha256 + pydantic of
