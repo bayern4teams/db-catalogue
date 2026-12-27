@@ -1,16 +1,11 @@
-# p14 — async questions (202 + polling) — BACKLOG, plan only
+# p14 — async questions (202 + polling) — IN WAVE 1 (owner D6, 2026-12-27: "Build it in phase 1 anyway")
 
-Ask covered: msg#4 strong 6 (fixed timeout under shared-model load). Owner
-decision D4: backlog until load evidence; the timeout half of the complaint is
-already config (`deploy/config/requester.toml`, `[requester.answer]
-timeout_seconds = 60`; code default 20) and is corrected in docs by p5.
-
-## Evidence that decides "now vs not"
-
-Trigger to schedule: any `MODEL_TIMEOUT` 503 observed in production
-(`LANGFUSE` traces / request logs) more than once a day on the requester, or
-the merge-engine's dedicated-model ask turning into a shared-load incident.
-Record the trigger check as a monthly ledger line, not a feeling.
+Ask covered: msg#4 strong 6 (fixed timeout under shared-model load). The
+timeout half of the complaint is already config (`deploy/config/requester.toml`,
+`[requester.answer] timeout_seconds = 60`; code default 20) and is corrected in
+docs by p5; this workstream builds the async path anyway (owner decision),
+because the builder's queue pattern makes it cheap and shared-model load is the
+direction of travel.
 
 ## Design (already sketched — nothing novel needed)
 

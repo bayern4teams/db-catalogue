@@ -4,6 +4,26 @@ Update this file when work starts, a fact changes, a decision is needed, a check
 
 ## Current change: external team asks 2026-12 — plans written (started 2026-12-27, branch `docs/external-asks-202612`)
 
+Owner follow-up batch (chat 2026-12-27, second round) — decisions and facts:
+D6 async questions move INTO phase 1 ("Build it in phase 1 anyway" — p14
+re-scoped); D7 `.gitignore` graft edit kept and committed as chore `ec21212`;
+D8 the merge-engine key, when issued, gets decisions + refresh too ("Also
+decisions + refresh now — they are trusted"); D9 sources must be handled
+GENERALLY ("we should completely be general not specific per database... we
+should modify some endpoints to handle these issue") — a new workstream p17
+(HTTP source registration) is planned from the dedicated research run, and p16
+loses its per-database TOML drafts; live facts from the app machine (owner:
+"its username is the deploy account on the app machine"): `DBIG_ALLOW_PLAIN_LAN=1` SET (measured
+in the running requester's env), five `dbig-*` containers up 5 days healthy on
+<app-machine address>:8441-8445, image tag 0.1.1, deploy dir
+`<deploy dir on the app machine>`, caller key files hold `ops(*)`,
+`requester(scan)` on the collector and **`enrichment-engine` already issued**
+(requester search/ask/scan/reindex; builder assemble; planner plan/graph;
+collector scan; expires 2027-06-01) — which is the exact template for the
+merge-engine grant; no `merge-engine` caller exists yet. TODO below still
+holds; README/p14/p16 updates and the p17 write land with the research
+report.
+
 Five messages from the merge-engine / ER-service / enrichment-engine side
 (three 2026-12-17, two undated, all citing HEAD `30a750a`) arrived with 30+
 numbered asks. Two read-only research passes over the repo (reports:

@@ -30,8 +30,21 @@ secret ceremony; no code needed except p3.**
   `ask` unless they ask), planner (`plan`), builder (`assemble`; `decisions`
   and `refresh` scopes only if they're trusted, post-p12/p13). Expiry:
   90 days, rotation by dual-hash listing.
+  UPDATE (owner D8, 2026-12-27): merge-engine IS trusted — `decisions` and
+  `refresh` are granted at issuance (they take effect the day p12/p13 ship;
+  unknown scopes on a key file are inert until then, `permits` matches by
+  name). `enrichment-engine` already holds the read-grant template (live,
+  expires 2027-06-01) — mirror its shape.
 
 ## Their origins (testdiffbot :5401 + zoominfo/linkedin :8101/:8104)
+
+SUPERSEDED MECHANISM (owner D9): onboarding becomes general via `p17` (HTTP
+source registration) — this workstream no longer drafts per-database TOML.
+What stays true regardless of mechanism is the ACCOUNT SPEC (below): every
+engine needs a least-privilege read-only account, and p17's registration
+payload carries exactly these fields (host, port, database, user, namespaces —
+never the password). Until p17 ships, the TOML path (DEPLOY step 5) still
+works and the facts below are what it needs.
 
 We CAN accept them with zero code: one `[[source]]` block per database in
 `deploy/sources.toml` + a scan capability `metadata` + scan requests as they
