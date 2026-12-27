@@ -12,15 +12,15 @@ verified to be exactly two startup-loaded allow-lists.**
 ## Current state (verified at current HEAD, both research agents + lead re-reads)
 
 - A source today = one `[[source]]` block in `deploy/sources.toml` (git-ignored;
-  template `deploy/sources.example.toml`) carrying `source_id, kind,
-  connection_file|connection_env (exactly one — collectors
-  config.py `SourceConfig::one_login_reference`), namespaces, tls`; the login
+  template `deploy/sources.example.toml`) carrying `source_id`, `kind`,
+  `connection_file` or `connection_env` (exactly one — collectors
+  config.py `SourceConfig::one_login_reference`), `namespaces`, `tls`; the login
   JSON (host, port, database, user, **plaintext password**) lives in a
   per-source file under `deploy/secrets/sources/`, mounted read-only into the
   collector only (compose.yaml mounts; THREAT_MODEL boundary 1: the collector
   holds the only database credentials).
-- The SAME TOML is mounted into the requester (`sources.toml -> 
-  /etc/dbig/sources.toml`, compose) which reads only `source_id+namespaces`
+- The SAME TOML is mounted into the requester (`sources.toml ->`
+  `/etc/dbig/sources.toml`, compose) which reads only `source_id+namespaces`
   into `allowed_sources` **at startup** and refuses to boot with zero sources
   (requester config.py `ScanConfig::sources_from_file`). The collector parses
   it **once** in `serve` (collectors/cli.py) — no re-read anywhere, no reload
@@ -68,6 +68,7 @@ their preferred secure channel; the owner may instead prefer the per-team
 collector-replica option (fork, below — owner question pending).
 
 **Endpoints (requester, new scope `sources`):**
+
 - `POST /v1/sources` {source_id pattern + collision-checked, kind, host,
   port, database, user, namespaces, tls, login_file must be under the
   configured `/run/secrets/sources/` prefix} — validates: source_id grammar,
@@ -83,6 +84,7 @@ collector-replica option (fork, below — owner question pending).
   400, pinned by test.
 
 **Consumers (replacing the two startup snapshots with layer-two checks):**
+
 - Requester `dispatch_scan`: allowed if source_id ∈ TOML-allowed_sources **or**
   registry-active (registry may only ADD; a TOML `[[source]]` collision at
   registration fails — the file wins, keeping the operator override).
