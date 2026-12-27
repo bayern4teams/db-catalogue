@@ -2,8 +2,10 @@
 
 Update this file when work starts, a fact changes, a decision is needed, a check runs, or work finishes. Do not batch updates at the end. Use `- [ ]`, `- [x]`, or `- [~]` (in progress); add a short evidence link/command with every completion. Ask the user about any question, suggestion, or debt as soon as it is discovered. All verified changes are committed. This ledger is a plan, not a claim of implemented runtime capability.
 
-## Current change: speed deep research (started 2026-12-27, owner: run it
-BEFORE the implementation branch work; owner will still name the implementer)
+## Current change: speed deep research (started 2026-12-27)
+
+Owner: run this BEFORE the implementation branch work; the owner will still
+name the implementer.
 
 Owner answers (2026-12-27, quoted): D15 "all of them" — every speed pain is
 real (scan wall time, API latency, model path), rank by measured evidence;
