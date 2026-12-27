@@ -715,7 +715,6 @@ Branch `verify/live-20261014` cut from `feat/catalogue-fixes` at `3d1505f` (fetc
 - [x] [Run 36318409086](https://github.com/bayern4teams/db-catalogue/actions/runs/36318409086) on `05833ae`, CLI command coverage and the two defect fixes: success on all jobs.
 - [x] [Run 36318604476](https://github.com/bayern4teams/db-catalogue/actions/runs/36318604476) on `dea1205`, the threat model: success on all jobs. All four approved work items are now committed, pushed and confirmed by an actual run.
 
-
 - [x] Hook path installed (`git config --local --get core.hooksPath` -> `.githooks`); `python scripts/graph_sync.py --check-tools` found all tools.
 - [x] Manual three-tool graph refresh passed outside filesystem sandbox on 2026-09-23. Graphify 114 nodes/125 edges, Graft check OK, CBM 152 nodes/206 edges. CBM CLI cannot create its coordination endpoint inside the restricted sandbox; actual local hooks/CI run with normal local permissions.
 - [x] `python scripts/ci_check.py`, `python -m compileall -q scripts`, and `git diff --check` passed locally.
