@@ -18,8 +18,20 @@ research agents dispatched (codebase phase-by-phase audit + external
 techniques incl. pg_stats-based profiling without scans, HLL/hash
 containment, FTS bulk patterns, vLLM batching): transcripts
 `~/.hermes/cache/delegation/live/deleg_7f908fff/task-0.log`, `task-1.log`.
-Deliverable: `docs/plans/external-asks-202612/p19-speed.md` ranked by
-measured evidence, per owner rule. Plans branch state: merged to main
+Both reports landed 2026-12-27; all 12 load-bearing code claims re-verified
+by the lead (I4) at 715686d; `p19-speed.md` written (Tier A measured fixes:
+builder review timeout 20s -> 60s + per-batch failure isolation \\u2014 the exact
+asymmetry behind the live MODEL_TIMEOUT/MODEL_REVIEW_FAILED partial_reasons,
+scan budgets, wake-dont-poll; Tier B algorithmic scaling: manifest-only
+staleness instead of whole-snapshot revalidation per query, graph cache,
+quadratic candidate kill, redundant-validation removal, flat ask route; Tier C
+scan wall-time: pg_stats-based profiling with the MCV/histogram G1 prohibition
+written in (DataHub PR #19655 precedent), bounded parallel per source (D16),
+delta scans, vLLM batching/priority/prefix ordering; Tier D parked per D17:
+ArtifactLimits 100k, memory, MinHash sketches \\u2014 all behind
+scripts/scale_benchmark.py before/after runs). Fact for the teams: sampling is
+OFF end to end today (metadata-only capability), so no edge can reach
+`verified` from measurement \\u2014 p7 + a per-source capability decision first. Plans branch state: merged to main
 (`715686d`), NOT pushed except on owner word (owner chose: push origin
 GitHub only — pending execution when the wave work resumes).
 
