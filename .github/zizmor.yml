@@ -6,4 +6,4 @@ rules:
     ignore:
       - ci.yml:50
       - docs.yml:33
-      - release.yml:45
+      - release.yml:53  # moved from :45 by the pip-audit C5 note added 2026-12-27
