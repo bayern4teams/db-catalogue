@@ -160,7 +160,7 @@ D-parked-3. **MinHash/Theta sketches replace raw token sets for containment**
   `sample` per source is a config change gated on p7 landing fair sampling.
 - **The benchmark harness already exists**: `scripts/scale_benchmark.py`
   (10 sources × 200 objects × 1000 fields on real servers, per-step wall time
-  + peak memory + queries-used + proposal counts). Speed work is NOT allowed
+  and peak memory, queries-used, and proposal counts). Speed work is NOT allowed
   to claim improvements without running it before/after on the bench box
   (ours — we may run it hot there; customer sources stay at D16 bounds).
 - Config knobs raisable today without code (audit table in the research log):
