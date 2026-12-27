@@ -18,7 +18,9 @@ the current code state with `path::symbol` citations checked at `30a750a`.
 | D6 | Async questions | "Build it in phase 1 anyway" | `p14` moves from backlog into wave 1 |
 | D7 | graft's `.gitignore` edit | "Keep it — commit as a small separate chore" | committed as `ec21212` |
 | D8 | merge-engine key grant | "Also decisions + refresh now — they are trusted" | `p16` grant table adds the two scopes at issuance time |
-| D9 | Source onboarding generality | "we should completely be general not specific per database... we should modify some endpoint to handle these issue" | `p17` (HTTP source registration) replaces `p16`'s per-database TOML drafts; supersedes USER_MANUAL's "no self-service" line for registration only |
+| D9 | Source onboarding generality | "we should completely be general not specific per database... we should modify some endpoint to handle these issue" | `p17` (self-service HTTP source registration) replaces `p16`'s per-database TOML drafts |
+| D10 | Waves | "everything should fix and implement in one wave" | ALL workstreams (p1–p17) land in one wave on one implementation branch after the plans merge; internal ordering and per-workstream gates still apply |
+| D11 (pending F-a) | Self-service credential flow | "first human make enrich app authorized to db-catalogue then everything else should be automatic... could it possible? deep research" | `p17` answer: yes — one human key issuance per team, then registration WITH credentials over HTTP into a collector-owned store; open sub-question: plain-LAN posture (recommended, ADR-001) vs TLS-only for that one route |
 
 Live facts measured on the app machine (owner: "its username is
 the deploy account on the app machine"): `DBIG_ALLOW_PLAIN_LAN=1` SET in the running requester
@@ -68,16 +70,17 @@ built) 5.
 
 ## Phasing
 
-| Wave | Workstreams | Why together |
-| --- | --- | --- |
-| 1 — API read-throughs, doc/schema fixes, async questions | `p1`, `p2`, `p3`, `p4`, `p5`, `p6`, `p14` | No collector or inference change; mostly requester/planner/contracts + docs; delivers everything the ER team can consume today (p14 added per D6) |
-| 2 — data path | `p7`, `p8`, `p9`, `p10`, `p11`, `p12` | Collector and builder behaviour; needs golden regeneration and replay evidence; `p8` rides on `p7`'s completeness semantics |
-| 3 — orchestration, registration and ops | `p13`, `p17`, `p16` | `p13` needs `p12` (decisions) and the wave-1 endpoints stable; `p17` generalizes onboarding and `p16` then holds only their per-team facts |
-| pilot | `p15` in parallel with wave 2 | measured pilot with a graduation gate |
-
-Timing question to the owner (F-b in p17): pull `p17` into wave 1 — it is what
-unblocks their origins earliest and rewrites `p16` from file-ceremony to one
-registration call per source.
+Owner decision D10 (2026-12-27): one wave — "everything should fix and
+implement in one wave" — after these plans merge to main, on a single
+implementation branch, tested and verified live. The waves below stay as the
+BUILD ORDER inside that branch (and as the revert/blast-radius map):
+contracts models/scope first, then collectors, requester/planner/builder,
+deploy, docs last. Per-workstream gates are unchanged: golden regeneration
+happens once after all snapshot-affecting changes (p6–p11), the p7 replay
+gate (owner-true pairs lost = 0) still blocks merge, the ScanRequest
+compatibility test still gates p7, and p15's graduation gate still decides
+the pilot. The former wave split only separated risk; sequencing inside the
+single wave preserves it.
 
 ## Cross-cutting impact matrix
 

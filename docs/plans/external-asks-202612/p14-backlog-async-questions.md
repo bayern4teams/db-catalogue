@@ -1,4 +1,4 @@
-# p14 — async questions (202 + polling) — IN WAVE 1 (owner D6, 2026-12-27: "Build it in phase 1 anyway")
+# p14 — async questions (202 + polling) — IN THE WAVE (owner D6 + D10)
 
 Ask covered: msg#4 strong 6 (fixed timeout under shared-model load). The
 timeout half of the complaint is already config (`deploy/config/requester.toml`,

@@ -20,9 +20,21 @@ in the running requester's env), five `dbig-*` containers up 5 days healthy on
 `requester(scan)` on the collector and **`enrichment-engine` already issued**
 (requester search/ask/scan/reindex; builder assemble; planner plan/graph;
 collector scan; expires 2027-06-01) — which is the exact template for the
-merge-engine grant; no `merge-engine` caller exists yet. TODO below still
-holds; README/p14/p16 updates and the p17 write land with the research
-report.
+merge-engine grant; no `merge-engine` caller exists yet. Third round (same
+day): D10 ONE wave for everything ("everything should fix and implement in
+one wave"; waves in the plan README become the build order inside one
+implementation branch); D11 target model for onboarding ("first human make
+enrich app authorized to db-catalogue then everything else should be
+automatic... could it possible? deep research") — research answer yes, p17
+rewritten as SELF-SERVICE registration including the database password over
+HTTP into a collector-owned store (verified enablers: login read per scan
+`runtime::connection_settings`; writable `collector-state` volume; requester
+already authenticates to the collector; ADR-001 accepts plain LAN with review
+date 2027-05-21; caller keys today load once at `create_app` so p17 adds mtime
+hot-reload); open sub-question F-a = plain-LAN posture vs TLS-only for the
+credential route; owner: replies to the teams deferred ("No replies yet —
+implementation first"), plans merge to main on the owner's explicit word, then
+one implementation branch, tested and verified live.
 
 Five messages from the merge-engine / ER-service / enrichment-engine side
 (three 2026-12-17, two undated, all citing HEAD `30a750a`) arrived with 30+

@@ -1,145 +1,153 @@
-# p17 — general HTTP source registration (any team, any database, no operator TOML edits)
+# p17 — self-service source onboarding: one human authorization, everything after automatic
 
 Owner decision D9 (2026-12-27, verbatim): "we should completely be general not
 specific per database... we should modify some endpoint to handle these
-issue." This supersedes `p16`'s per-database TOML drafts as the onboarding
-path and supersedes the USER_MANUAL policy line "Keys are files on the app
-machine: no key page, no self-service" (docs/USER_MANUAL.md:239) for SOURCE
-REGISTRATION ONLY — caller keys stay file-issued, and so do database
-credentials (see the credential rule below). Status today: **absent; blockers
-verified to be exactly two startup-loaded allow-lists.**
+issue." Owner follow-up (verbatim): "as this is service we should make it more
+indepndent as possible... for example enrich team want its app to use this
+services then first human make enrich app authorized to db-catalogue then
+everything else should be automatic... could it possible? deep research"
+Research answer: **yes.** This supersedes `p16`'s per-database TOML drafts as
+the onboarding path, and amends the USER_MANUAL line "no key page, no
+self-service" (docs/USER_MANUAL.md:239): keys stay human-issued (that single
+human step IS the authorization the owner described), but sources become
+fully self-service over HTTP afterwards. Status today: **absent; the enablers
+are verified to already exist.**
 
-## Current state (verified at current HEAD, both research agents + lead re-reads)
+## Enabling facts (verified at current HEAD + compose + ADR)
 
-- A source today = one `[[source]]` block in `deploy/sources.toml` (git-ignored;
-  template `deploy/sources.example.toml`) carrying `source_id`, `kind`,
-  `connection_file` or `connection_env` (exactly one — collectors
-  config.py `SourceConfig::one_login_reference`), `namespaces`, `tls`; the login
-  JSON (host, port, database, user, **plaintext password**) lives in a
-  per-source file under `deploy/secrets/sources/`, mounted read-only into the
-  collector only (compose.yaml mounts; THREAT_MODEL boundary 1: the collector
-  holds the only database credentials).
-- The SAME TOML is mounted into the requester (`sources.toml ->`
-  `/etc/dbig/sources.toml`, compose) which reads only `source_id+namespaces`
-  into `allowed_sources` **at startup** and refuses to boot with zero sources
-  (requester config.py `ScanConfig::sources_from_file`). The collector parses
-  it **once** in `serve` (collectors/cli.py) — no re-read anywhere, no reload
-  mechanism exists (verified: no watcher/SIGHUP in packages/).
-- Onboarding today = edit TOML + drop a secrets file + `docker compose up -d
-  --force-recreate collectors requester` + the manual 5-step scan pipeline
-  (DEPLOY.md:331).
-- Everything AFTER the collector needs NO registry: builder derives source
-  identity from the signed bundle manifest (`state.py::source_state` self-populates;
-  only gate is the `BUNDLE_NAME` regex), reindex reads the snapshot, the
-  planner builds sources from snapshot records. Verified.
-- Mutable-state precedents to copy: sqlite stores everywhere (collector scan
-  queue, `contracts::jobs`, requester receipts, builder `state.py`) all in
-  writable volumes with WAL; atomic hot swaps (reindex `os.replace`, builder
-  `current` symlink rename). Containers are `read_only` (compose x-hardening)
-  — the API cannot write into a ro mount; writable paths are volumes only.
-- Host-based rules are enforced at CONNECT time only (`private_address`,
-  `_require_loopback` for tls=false), because today the host is inside the
-  secret. Registration moves host/port/database into plain view — an
-  improvement: validation becomes possible at registration time.
+1. Login JSON is read PER SCAN, never cached at startup
+   (`dbig_collectors.runtime::connection_settings` runtime.py:2160-2170, called
+   by `_collect` runtime.py:2174) — a credential that appears between two scans
+   is used by the next one with no restart.
+2. The collector already has a WRITABLE volume (`collector-state
+   -> /var/lib/dbig/state`, compose.yaml) with the rest of its filesystem
+   `read_only` and `user: 10001:10001` — a credential store the service writes
+   itself is possible, files land 0600 owned by the service user, and that
+   volume is mounted on NO other container.
+3. The requester already authenticates TO the collector with its own key
+   (`DBIG_COLLECTOR_TOKEN_FILE=/run/secrets/requester_collector_token`;
+   collector `route_scopes={"/v1/collector/": "scan"}`, api.py:22) — the
+   service-to-service hop for a provisioning call exists and follows the
+   pattern.
+4. Transport posture is an owned, accepted decision: plain HTTP on the LAN
+   (ADR-001 decision 14) and plain database connections (decision 20), each
+   with the C5 note (owner approval 2026-11-21/22, review 2027-05-21). A
+   one-time password POST under that posture is consistent, not new policy;
+   the requester→collector hop rides the compose-internal `dbig` network.
+5. The ONLY gates are the two startup snapshots (requester
+   `ScanConfig::sources_from_file`; collector `load_sources` once in cli
+   serve) and one choke point for refusals (`UNKNOWN_SOURCE` at
+   `accept_scan`, scan.py:165). Builder/planner need no source knowledge at
+   all (self-populate from signed bundles; `source_state` verified).
+6. Caller keys load ONCE at app build (`service_keys` called in
+   `create_app`, collectors api.py:21 — same in every service's
+   `create_app`) → today, authorizing a new team means editing a key file and
+   restarting. This workstream fixes that too (hot reload, below), because
+   the owner's model says the human step must not need container surgery.
+
+## Target flow (the owner's model, made concrete)
+
+1. **Human step (once per team, ever):** operator adds the team's caller key
+   hash to the service key files with scopes (`sources`, `scan`, plus the
+   read scopes the team needs — the `enrichment-engine` live key is the
+   template). With the hot-reload change this takes effect on the next
+   request, no restart. Revocation is the same edit.
+2. **Team registers a database itself:** `POST /v1/sources`
+   {source_id, kind, host, port, database, user, password, namespaces, tls}.
+   Requester validates (source_id grammar + collision, private-network host
+   via `security::private_address`, `tls=false` only for loopback, namespace
+   grammar), forwards to the collector over
+   `POST /v1/collector/source-provision` (new scope `provision`, accepted
+   only from the requester's own key). Collector: TESTS the connection under
+   the login (typed failure ⇒ `SOURCE_LOGIN_REJECTED` with the reason, the
+   password is not kept on failure), then stores the login JSON in its own
+   volume (`/var/lib/dbig/state/logins/<source_id>.json`, 0600, never
+   mounted elsewhere, never logged, never bundled) and writes the registry
+   row. Response: `{status: "active", source_id}` — or the typed error.
+3. **Team scans/reads with the existing routes** (scan → poll → reindex, or
+   `p13`'s one-call refresh once it ships). Registry-active sources behave
+   exactly like TOML sources from here; p3 receipts and p13 inherit.
+4. **`DELETE /v1/sources/{id}`** → registry `disabled` + collector deletes the
+   stored login. Bundles/edges keep the source identity (audit; never
+   row-delete).
+5. `GET /v1/sources` lists the registry with status + `last_error` — state
+   with provenance, never a bare label.
+
+**Security diff from today, stated plainly:** the password now travels twice
+— team→requester (LAN HTTP, the accepted ADR-001 posture with its review
+date) and requester→collector (compose-internal network) — and is stored on
+the collector's own volume instead of `./secrets/sources/` in the host deploy
+directory (strictly narrower exposure: one container can read it; today every
+process on the host can). Registry rows hold NO secret: identity, host,
+namespaces, status, the store path. Nothing enters bundles or snapshots.
+Registration still grants no data access: scans remain policy-gated.
+Per-team ownership: the registering caller name is recorded; a caller may
+dispatch scans only for sources it registered or that list it
+(`requester_ids`). Open transport sub-question (asked same day, F-a): accept
+the plain-LAN posture for the credential-carrying route (recommended — it is
+the already-ruled posture), or make just that route refuse plaintext unless a
+future TLS/cert step lands.
 
 ## Design
 
-**Registry: one shared sqlite** in a new writable volume
-(`dbig_registry`), written ONLY by the requester, read by requester +
-collector per-request (precedent: every sqlite here is per-volume and WAL;
-this one is dual-read — mount the same host path ro into the collector).
-Row: `{source_id, kind, host, port, database, user, namespaces, tls,
-tls_ca_file, login_file, requester_ids, capabilities, status
-(pending_login|active|disabled), registered_by, registered_at,
-activated_at?, last_error?}` — **host/port/database/user are not secrets**;
-password never appears.
+- **Registry:** sqlite in a new `source-registry` named volume (rw on the
+  requester, ro on the collector; WAL on a shared mount is the same-inode
+  pattern every sqlite store here already uses). Requester is the only
+  writer; the collector reads it per request (precedent: WAL sqlite
+  everywhere). Registry written by the requester AFTER collector provisioning
+  succeeds, so a registry row always means a provisioned, connectable source.
+- **Two-layer lookup replaces two startup snapshots:** requester dispatch and
+  collector `accept_scan`/`process_next` accept TOML ∪ registry-active
+  (collision at registration ⇒ 409, file wins — operator override preserved);
+  collector builds `SourceConfig` on the fly (login `connection_file` = the
+  store path; signing key and budgets from `[defaults]`, SERVICE_FIELDS
+  equality intact since HTTP settings stay global). Startup "refuse to boot
+  with zero sources" relaxes to "zero in file AND registry unreachable".
+- **Key hot reload:** `ServiceGuard` reloads its key file when mtime changes
+  (per-request stat, reload on change) — contracts-level change, F2, covers
+  all five services; a removed key stops working on the next request.
+  Documented as the trade that makes authorization a file edit, not a
+  restart.
+- **`dbig_contracts`:** new scope names `sources` (requester) and
+  `provision` (collector, internal); registration/provision wire models
+  (password field write-only in docs/OpenAPI so it never renders in a
+  response or the spec).
 
-**The credential rule (non-negotiable spine, carries forward THREAT_MODEL
-T4/boundary 1):** registration NEVER accepts a password over HTTP — the
-payload references where the login JSON will be placed
-(`login_file = /run/secrets/sources/<source_id>.json`); a human (operator, or
-whichever box-contact the owner names) writes that file out of band. Host-side
-file additions are visible through the existing ro bind mount with **no
-container restart**. The collector's readiness probe (below) turns
-`pending_login → active` on first successful connect; failed connects record
-`last_error` and stay pending. There is still no documented password
-handoff channel (verified absent) — the p16 reply draft asks each team for
-their preferred secure channel; the owner may instead prefer the per-team
-collector-replica option (fork, below — owner question pending).
+## Steps (TDD order, one wave per owner D10)
 
-**Endpoints (requester, new scope `sources`):**
+1. Failing tests: full happy path register→active→scan→search on a fixture
+   DB with NO TOML entry and NO restart (this is the proof of the owner's
+   model); password-bearing 400/409/typed-rejection paths; provision refused
+   without the requester's key; registry never contains the password (grep
+   the file in the test); disabled source refuses scans but old bundles still
+   assemble; key hot reload: add hash mid-test, next call passes, remove,
+   next call 401; per-team dispatch gating.
+2. Contracts: wire models + scopes + guard reload.
+3. Requester: `/v1/sources*` routes + registry + validation + forward.
+4. Collector: `/v1/collector/source-provision` + login store + per-request
+   source resolution + `UNKNOWN_SOURCE` unchanged.
+5. Compose: `source-registry` volume; DEPLOY step 5 rewritten (TOML =
+   bootstrap/operator floor); registry + login-store lines added to the
+   DEPLOY backup note (the login store is as unrecoverable as secrets — say
+   so); B10 holds: compose/DEPLOY are the committed files.
+6. Docs (J13/J6): USER_MANUAL:239 amended; THREAT_MODEL credential-flow
+   paragraph (the security diff above, verbatim, with the F-a outcome);
+   ARCHITECTURE data contract gains the registry + login store; API.md
+   regen; ADR-001 gains a dated amendment line if F-a lands as
+   accept-plain.
 
-- `POST /v1/sources` {source_id pattern + collision-checked, kind, host,
-  port, database, user, namespaces, tls, login_file must be under the
-  configured `/run/secrets/sources/` prefix} — validates: source_id grammar,
-  private-network host (reuse `security::private_address`; refuse public
-  hosts at the door), `tls=false` only for loopback hosts (now checkable!),
-  namespaces grammar. Answer: `{status: "pending_login"}`.
-- `GET /v1/sources` + `GET /v1/sources/{id}` — registry view + `last_error`
-  (registration status is exactly the staleness-reporting discipline: state
-  with provenance, never a bare label).
-- `DELETE /v1/sources/{id}` → status `disabled` (never row-delete — audit;
-  bundles and edges keep their source identity forever).
-- **No credential route, ever** — an attempt is a typed `CREDENTIALS_REJECTED`
-  400, pinned by test.
+Effort: M–L (it was M as file-drop; the automation adds the store,
+provisioning hop, and guard reload). Risks: registry WAL across two
+containers (one writer — the documented safe pattern); credential store
+backup (DEPLOY line + same handling as secrets today); drift TOML/registry
+(collision rule kills it).
 
-**Consumers (replacing the two startup snapshots with layer-two checks):**
+## Decisions recorded
 
-- Requester `dispatch_scan`: allowed if source_id ∈ TOML-allowed_sources **or**
-  registry-active (registry may only ADD; a TOML `[[source]]` collision at
-  registration fails — the file wins, keeping the operator override).
-- Collector `accept_scan` + `process_next`: resolve the source per request —
-  TOML first, else registry-active — building `SourceConfig` on the fly
-  (kind/namespaces from the row, login from `login_file`, shared signing key,
-  `[defaults]` budgets/TLS, SERVICE_FIELDS equality preserved by construction
-  since HTTP settings stay global). `UNKNOWN_SOURCE` semantics unchanged.
-- The `tls=false`-loopback connect-time check stays as defense-in-depth.
-- p13 refresh and p3 receipts inherit generality for free (they take
-  `source_id`).
-
-**Activation is the approval gate:** whoever controls file placement controls
-onboarding — an explicit approve endpoint would be a second way (declined in
-design; revisit only if the owner wants a `sources-admin` scope later).
-Registration itself grants no data access: scans still need a `scan`-scoped
-call and the requester capability policy.
-
-## Steps (TDD order)
-
-1. Failing tests: register → `pending_login` → drop login file at the fixture
-   path → scan succeeds → `active`; register with a password field in the
-   payload → 400 `CREDENTIALS_REJECTED`, never stored; public host → 400;
-   `tls=false` + non-loopback → 400 at REGISTER time (improvement over today);
-   TOML-collision → 409; disabled source → scans refused while old bundles
-   still assemble; requester restart loses nothing (registry survives);
-   collector sees registry writes without restart (shared-ro-mount fixture).
-2. `dbig_contracts`: registry row model + scope name; requester
-   `sources_api.py` routes; shared `registry.py` (sqlite) in contracts
-   (requester writes, both read) — F2 single implementation.
-3. Collector per-request resolution; compose volume + ro mount; DEPLOY step 5
-   rewritten for the new path (TOML documented as bootstrap/operator floor),
-   B10: the compose/DEPLOY changes are the committed files; registry volume
-   added to DEPLOY's backup-inventory line (it becomes as unrecoverable as
-   secrets — say so in J13 docs).
-4. Docs: USER_MANUAL:239 line amended (self-service registration, file-only
-   credentials), THREAT_MODEL new boundary paragraph (hosts now registered in
-   the clear; credentials still never traverse HTTP, still collector-only),
-   ARCHITECTURE data-contract gains the registry, API.md regen.
-
-## Open forks — asked of the owner (recorded in the README decision log)
-
-- **F-a credential channel** (the design above = option A: HTTP registration +
-  out-of-band login file). Alternative B: per-team collector replica on THEIR
-  box holding their own credentials (the deleted `compose.sources.yaml`
-  pattern proves single-source replicas; `ScanConfig.collector_urls` already
-  routes per source) — then NO credential of theirs ever enters our machine;
-  cost: they run a container. A hybrid (A for metadata-only sources, B
-  whenever `sample` capability is requested) is coherent.
-- **F-b timing**: wave 1 (with the read-throughs) vs wave 3. The ER team's
-  msg #5 says they'd rather we own their credentials (`dbig_reader`-equivalent,
-  "No new credential handling by us") — leaning A for them; the merge-engine
-  team's posture is unknown; the reply draft can present A/B and the owner's
-  standing choice steers.
-
-Effort: M–L. Risk: registry/db corruption (WAL + the row set is small — the
-backup line is the mitigation); drift between TOML and registry (collision
-rule kills the ambiguity).
+- D10 (owner, 2026-12-27): everything lands in ONE wave —
+  "everything should fix and implement in one wave" — on one implementation
+  branch after the plans merge to main; ordering inside the wave stays:
+  contracts → collector → requester/planner/builder → deploy → docs, gates
+  (golden regen, p7 replay gate, compatibility tests) per workstream still
+  apply.
+- F-a (transport of the credential POST) — open, asked the same day.

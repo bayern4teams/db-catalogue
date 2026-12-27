@@ -38,13 +38,14 @@ secret ceremony; no code needed except p3.**
 
 ## Their origins (testdiffbot :5401 + zoominfo/linkedin :8101/:8104)
 
-SUPERSEDED MECHANISM (owner D9): onboarding becomes general via `p17` (HTTP
-source registration) — this workstream no longer drafts per-database TOML.
-What stays true regardless of mechanism is the ACCOUNT SPEC (below): every
-engine needs a least-privilege read-only account, and p17's registration
-payload carries exactly these fields (host, port, database, user, namespaces —
-never the password). Until p17 ships, the TOML path (DEPLOY step 5) still
-works and the facts below are what it needs.
+SUPERSEDED MECHANISM (owner D9/D11): onboarding becomes fully self-service via
+`p17` (HTTP source registration, credentials included, collector-side store) —
+this workstream no longer drafts per-database TOML. What stays true regardless
+of mechanism is the ACCOUNT SPEC (below): every engine needs a least-privilege
+read-only account, and that account's fields are exactly what p17's
+registration payload carries (host, port, database, user, namespaces, and the
+account's password once, at registration). Until p17 ships, the TOML path
+(DEPLOY step 5) still works and the facts below are what it needs.
 
 We CAN accept them with zero code: one `[[source]]` block per database in
 `deploy/sources.toml` + a scan capability `metadata` + scan requests as they
